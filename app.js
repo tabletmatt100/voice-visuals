@@ -6,8 +6,8 @@ const STORAGE_KEY = "voice_visuals_settings_v1";
 
 const DEFAULT_SETTINGS = {
   apiKey: "",
-  liveModel: "gemini-2.5-flash-native-audio-preview-12-2025",
-  visualModel: "gemini-2.5-flash",
+  liveModel: "gemini-4-live",
+  visualModel: "gemini-3.8-flash",
   voiceName: "Puck",
 };
 
@@ -59,7 +59,16 @@ function loadSettings() {
   let settings = { ...DEFAULT_SETTINGS };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) settings = { ...settings, ...JSON.parse(raw) };
+    if (raw) {
+      settings = { ...settings, ...JSON.parse(raw) };
+      // Upgrade old 2.5 defaults automatically while keeping saved API key.
+      if (settings.liveModel === "gemini-2.5-flash-native-audio-preview-12-2025") {
+        settings.liveModel = DEFAULT_SETTINGS.liveModel;
+      }
+      if (settings.visualModel === "gemini-2.5-flash") {
+        settings.visualModel = DEFAULT_SETTINGS.visualModel;
+      }
+    }
   } catch {}
 
   // Support one-time setup via URL fragment (#key=...) which never leaves the browser.
