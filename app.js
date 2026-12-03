@@ -56,13 +56,24 @@ let audioCapture = null;
 let audioPlayer = null;
 
 function loadSettings() {
+  let settings = { ...DEFAULT_SETTINGS };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_SETTINGS };
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
-  } catch {
-    return { ...DEFAULT_SETTINGS };
+    if (raw) settings = { ...settings, ...JSON.parse(raw) };
+  } catch {}
+
+  // Support one-time setup via URL fragment (#key=...) which never leaves the browser.
+  const hash = window.location.hash.replace(/^#/, "");
+  if (hash) {
+    const params = new URLSearchParams(hash);
+    const hashKey = params.get("key")?.trim();
+    if (hashKey) {
+      settings.apiKey = hashKey;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
   }
+  return settings;
 }
 
 function saveSettings(next) {
