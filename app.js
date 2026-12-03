@@ -62,11 +62,17 @@ function loadSettings() {
     if (raw) {
       settings = { ...settings, ...JSON.parse(raw) };
       // Upgrade old 2.5 defaults automatically while keeping saved API key.
-      if (settings.liveModel === "gemini-2.5-flash-native-audio-preview-12-2025") {
+      let upgraded = false;
+      if (settings.liveModel?.startsWith("gemini-2.5-")) {
         settings.liveModel = DEFAULT_SETTINGS.liveModel;
+        upgraded = true;
       }
-      if (settings.visualModel === "gemini-2.5-flash") {
+      if (settings.visualModel?.startsWith("gemini-2.5-")) {
         settings.visualModel = DEFAULT_SETTINGS.visualModel;
+        upgraded = true;
+      }
+      if (upgraded) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
       }
     }
   } catch {}
